@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hitster Web</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#101024,#21133c,#101024);
+ color:white;min-height:100vh;padding:25px 16px;
+}
+main{max-width:480px;margin:auto;text-align:center}
+h1{font-size:35px;letter-spacing:3px;margin:18px 0 5px}
+.sub{color:#aaa;margin-bottom:30px}
+.disc{
+ width:190px;height:190px;border-radius:50%;
+ margin:30px auto;
+ background:repeating-radial-gradient(circle,#171727 0 8px,#33334a 9px 11px);
+ display:grid;place-items:center;
+ box-shadow:0 0 40px #9561ff55;
+}
+.disc span{
+ background:#a36cff;width:65px;height:65px;
+ border-radius:50%;display:grid;place-items:center;
+ font-size:25px;
+}
+button{
+ border:0;border-radius:14px;padding:15px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+}
+.play{background:#a36cff;color:white;width:100%;margin:12px 0}
+.controls{display:flex;gap:9px}
+.controls button{flex:1;background:#302747;color:white}
+.answer{
+ margin-top:25px;padding:20px;
+ border:1px solid #50416c;border-radius:18px;
+ background:#211b35;text-align:left;
+}
+.answer h2{margin-top:0;font-size:19px}
+#details{color:#d1c5ff;line-height:1.8}
+#status{color:#aaa;margin:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎵 HITSTER</h1>
+<div class="sub">Ton jeu musical</div>
+
+<div class="disc"><span>♫</span></div>
+
+<h2 id="song">Prêt à jouer ?</h2>
+<p id="status">Appuie sur commencer !</p>
+
+<button class="play" onclick="play()">▶ Commencer / Reprendre</button>
+
+<div class="controls">
+<button onclick="pause()">⏸ Pause</button>
+<button onclick="replay()">↻ Rejouer</button>
+<button onclick="next()">⏭ Suivant</button>
+</div>
+
+<div class="answer">
+<h2>🃏 Réponse</h2>
+<div id="details">La réponse apparaîtra ici.</div>
+<button class="play" onclick="reveal()">Afficher la réponse</button>
+</div>
+</main>
+
+<script>
+const songs = [
+ {title:"Sunny",artist:"Boney M.",year:1976},
+ {title:"Dreams",artist:"Fleetwood Mac",year:1977},
+ {title:"Take On Me",artist:"a-ha",year:1985},
+ {title:"Freed From Desire",artist:"Gala",year:1996},
+ {title:"Feel Good Inc.",artist:"Gorillaz",year:2005},
+ {title:"Wake Me Up",artist:"Avicii",year:2013}
+];
+
+let current=null;
+let history=[];
+
+function next(){
+ let available=songs.filter(s=>!history.includes(s.title));
+ if(!available.length){
+  history=[];
+  available=songs;
+ }
+ current=available[Math.floor(Math.random()*available.length)];
+ history.push(current.title);
+ document.getElementById("song").textContent="🎧 Devine la chanson !";
+ document.getElementById("details").textContent="Réponse cachée";
+ document.getElementById("status").textContent="Nouvelle chanson sélectionnée";
+}
+
+function play(){
+ if(!current)next();
+ document.getElementById("status").textContent="Chanson sélectionnée";
+}
+function pause(){
+ document.getElementById("status").textContent="En pause";
+}
+function replay(){
+ if(!current)next();
+ document.getElementById("status").textContent="À réécouter !";
+}
+function reveal(){
+ if(!current)return;
+ document.getElementById("details").innerHTML=
+ "🎵 "+current.title+"<br>🎤 "+current.artist+"<br>📅 "+current.year;
+}
+</script>
+</body>
+</html>
