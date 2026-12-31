@@ -8,116 +8,225 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:24px 16px;min-height:100vh;
+ margin:0;padding:20px 14px;min-height:100vh;
  background:linear-gradient(145deg,#101024,#261442);
  color:white;font-family:Arial,sans-serif;
 }
-main{max-width:480px;margin:auto;text-align:center}
-h1{font-size:34px;letter-spacing:3px}
-.sub{color:#bbb}
+main{max-width:500px;margin:auto}
+h1{text-align:center;font-size:34px;letter-spacing:3px}
+.sub{text-align:center;color:#bbb}
+.panel{
+ background:#211b35;border:1px solid #55416e;
+ border-radius:17px;padding:17px;margin:17px 0;
+}
+h2{font-size:19px}
+h3{font-size:15px;margin-top:20px}
+.options{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+label{font-size:14px;color:#e5ddf5;display:flex;gap:8px;align-items:center}
+input[type=checkbox]{accent-color:#a36cff;width:17px;height:17px}
+button{
+ border:0;border-radius:12px;padding:14px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+.mainbtn{background:#a36cff;color:white;width:100%;margin-top:12px}
+.controls{display:flex;gap:7px;margin-top:10px}
+.controls button{flex:1;background:#382b51;color:white;padding:13px 5px}
 .disc{
- width:190px;height:190px;border-radius:50%;
- margin:30px auto;
+ width:170px;height:170px;border-radius:50%;
+ margin:25px auto;
  background:repeating-radial-gradient(circle,#151525 0 8px,#39334e 9px 11px);
  display:grid;place-items:center;
  box-shadow:0 0 35px #a36cff55;
 }
 .disc span{
- width:65px;height:65px;border-radius:50%;
+ width:60px;height:60px;border-radius:50%;
  background:#a36cff;display:grid;place-items:center;
- font-size:30px;
+ font-size:28px;
 }
-#song{font-size:21px}
-#status{color:#c6b4ed;min-height:24px}
-button{
- border:0;border-radius:13px;padding:15px;
- font-size:15px;font-weight:bold;cursor:pointer;
-}
-.controls{display:flex;gap:8px;margin-top:12px}
-.controls button{flex:1;background:#382b51;color:white}
-.mainbtn{background:#a36cff;color:white;width:100%;margin-top:12px}
-.answer{
- margin-top:25px;padding:20px;
- border:1px solid #55416e;border-radius:18px;
- background:#211b35;text-align:left;
-}
-.answer button{width:100%;margin-top:12px}
-#details{line-height:1.9;color:#d9ccff}
-a{color:#c6a5ff}
-.small{font-size:12px;color:#aaa;margin-top:20px}
+#song{text-align:center;font-size:21px}
+#status{text-align:center;color:#c6b4ed;min-height:24px}
+.answer{line-height:2;color:#d9ccff}
+.small{text-align:center;color:#aaa;font-size:12px}
 </style>
 </head>
 <body>
 <main>
+
 <h1>🎵 HITSTER</h1>
-<p class="sub">Le jeu musical nouvelle génération</p>
+<p class="sub">Ton jeu musical personnalisé</p>
 
+<section class="panel">
+<h2>⚙️ Personnaliser ta partie</h2>
+
+<h3>🎸 Genres musicaux</h3>
+<div class="options">
+<label><input type="checkbox" name="genre" value="pop"> Pop</label>
+<label><input type="checkbox" name="genre" value="rock"> Rock</label>
+<label><input type="checkbox" name="genre" value="hiphop"> Rap / Hip-hop</label>
+<label><input type="checkbox" name="genre" value="electronic"> Électro</label>
+<label><input type="checkbox" name="genre" value="jazz"> Jazz</label>
+<label><input type="checkbox" name="genre" value="classical"> Classique</label>
+<label><input type="checkbox" name="genre" value="reggae"> Reggae</label>
+<label><input type="checkbox" name="genre" value="metal"> Metal</label>
+<label><input type="checkbox" name="genre" value="folk"> Folk</label>
+<label><input type="checkbox" name="genre" value="ambient"> Ambiant</label>
+</div>
+
+<h3>📅 Périodes musicales</h3>
+<div class="options">
+<label><input type="checkbox" name="period" value="before1980"> Avant 1980</label>
+<label><input type="checkbox" name="period" value="1980"> 1980–1999</label>
+<label><input type="checkbox" name="period" value="2000"> 2000–2009</label>
+<label><input type="checkbox" name="period" value="2010"> 2010–2019</label>
+<label><input type="checkbox" name="period" value="2020"> 2020–2026</label>
+</div>
+
+<h3>🌍 Langues</h3>
+<div class="options">
+<label><input type="checkbox" name="lang" value="fr"> Français</label>
+<label><input type="checkbox" name="lang" value="en"> Anglais</label>
+<label><input type="checkbox" name="lang" value="es"> Espagnol</label>
+<label><input type="checkbox" name="lang" value="it"> Italien</label>
+<label><input type="checkbox" name="lang" value="de"> Allemand</label>
+<label><input type="checkbox" name="lang" value="pt"> Portugais</label>
+</div>
+
+<button class="mainbtn" onclick="applyFilters()">
+🎯 Appliquer mes filtres
+</button>
+<p class="small">Tu peux choisir plusieurs critères ou ne rien sélectionner.</p>
+</section>
+
+<section class="panel">
 <div class="disc"><span>♫</span></div>
-
-<h2 id="song">Bienvenue !</h2>
-<p id="status">Chargement des musiques...</p>
+<h2 id="song">Bienvenue sur Hitster !</h2>
+<p id="status">Choisis tes filtres pour commencer.</p>
 
 <button class="mainbtn" onclick="play()">▶ Lecture</button>
-
 <div class="controls">
 <button onclick="pause()">⏸ Pause</button>
 <button onclick="replay()">↻ Rejouer</button>
 <button onclick="next()">⏭ Suivant</button>
 </div>
+</section>
 
-<div class="answer">
-<h3>🃏 Réponse mystère</h3>
-<div id="details">La réponse est cachée.</div>
+<section class="panel">
+<h2>🃏 Réponse mystère</h2>
+<div id="details" class="answer">La réponse est cachée.</div>
 <button class="mainbtn" onclick="reveal()">Afficher la réponse</button>
-</div>
+</section>
 
-<p class="small">
-Musiques fournies par Jamendo.
-Les licences sont indiquées pour chaque morceau.
-</p>
-
+<p class="small">Musique : Jamendo · Hitster Web</p>
 <audio id="player"></audio>
 </main>
 
 <script>
-const CLIENT_ID = "82761978";
+const CLIENT_ID="82761978";
+const player=document.getElementById("player");
 
-let songs = [];
-let current = null;
-let history = [];
+let songs=[];
+let current=null;
+let history=[];
 
-const player = document.getElementById("player");
-const statusText = document.getElementById("status");
+const periods={
+ before1980:[1900,1979],
+ "1980":[1980,1999],
+ "2000":[2000,2009],
+ "2010":[2010,2019],
+ "2020":[2020,2026]
+};
 
-async function loadSongs(){
- try{
-  statusText.textContent="Recherche de musiques...";
-  const url = new URL("https://api.jamendo.com/v3.0/tracks/");
-  url.search = new URLSearchParams({
-   client_id:CLIENT_ID,
-   format:"json",
-   limit:"200",
-   order:"popularity_total_desc",
-   audioformat:"mp31"
-  });
+function selected(name){
+ return [...document.querySelectorAll(
+  'input[name="'+name+'"]:checked'
+ )].map(x=>x.value);
+}
 
-  const response = await fetch(url);
-  if(!response.ok) throw new Error("Erreur API");
+async function applyFilters(){
+ player.pause();
+ current=null;
+ songs=[];
+ history=[];
 
-  const data = await response.json();
+ const genres=selected("genre");
+ const langs=selected("lang");
+ const chosenPeriods=selected("period");
 
-  songs = (data.results || []).filter(t =>
-   t.audio && t.name && t.artist_name
+ const params=new URLSearchParams({
+  client_id:CLIENT_ID,
+  format:"json",
+  limit:"200",
+  order:"popularity_total_desc",
+  audioformat:"mp31",
+  include:"musicinfo,licenses"
+ });
+
+ if(genres.length){
+  params.set("fuzzytags",genres.join(" "));
+ }
+
+ if(langs.length){
+  params.set("lang",langs.join(" "));
+ }
+
+ // Récupération des périodes sélectionnées
+ let minYear=null;
+ let maxYear=null;
+
+ if(chosenPeriods.length){
+  const ranges=chosenPeriods.map(p=>periods[p]);
+  minYear=Math.min(...ranges.map(r=>r[0]));
+  maxYear=Math.max(...ranges.map(r=>r[1]));
+
+  params.set(
+   "datebetween",
+   minYear+"-01-01_"+maxYear+"-12-31"
   );
+ }
 
-  if(!songs.length) throw new Error("Aucun morceau disponible");
+ const status=document.getElementById("status");
+ status.textContent="Recherche de musiques...";
 
-  statusText.textContent=songs.length+" musiques disponibles !";
+ try{
+  const url="https://api.jamendo.com/v3.0/tracks/?"+params;
+  const response=await fetch(url);
+
+  if(!response.ok)throw new Error("Erreur serveur");
+
+  const data=await response.json();
+
+  if(data.headers?.status!=="success"){
+   throw new Error(data.headers?.error_message || "Erreur API");
+  }
+
+  songs=(data.results||[]).filter(s=>s.audio);
+
+  // Filtrage précis des périodes multiples
+  if(chosenPeriods.length){
+   songs=songs.filter(s=>{
+    if(!s.releasedate)return false;
+    const year=parseInt(s.releasedate.slice(0,4));
+    return chosenPeriods.some(p=>{
+     const range=periods[p];
+     return year>=range[0]&&year<=range[1];
+    });
+   });
+  }
+
+  if(!songs.length){
+   status.textContent="Aucune chanson trouvée. Essaie d'autres filtres.";
+   document.getElementById("song").textContent="Pas de résultat";
+   return;
+  }
+
+  status.textContent=songs.length+" chansons trouvées !";
   next();
 
  }catch(error){
-  statusText.textContent="Impossible de charger les musiques. Réessaie.";
   console.error(error);
+  status.textContent="Erreur de chargement. Vérifie ta connexion et réessaie.";
  }
 }
 
@@ -140,25 +249,27 @@ function next(){
 
  document.getElementById("song").textContent="🎧 Chanson mystère";
  document.getElementById("details").textContent="Réponse cachée";
- statusText.textContent="Nouvelle chanson sélectionnée !";
+ document.getElementById("status").textContent="Nouvelle chanson sélectionnée !";
 }
 
 async function play(){
  if(!current){
-  await loadSongs();
+  if(!songs.length){
+   await applyFilters();
+  }
+  if(!current)return;
  }
- if(current){
-  player.play().then(()=>{
-   statusText.textContent="🎵 Lecture en cours";
-  }).catch(()=>{
-   statusText.textContent="Appuie encore sur Lecture pour écouter.";
-  });
+ try{
+  await player.play();
+  document.getElementById("status").textContent="🎵 Lecture en cours";
+ }catch(e){
+  document.getElementById("status").textContent="Lecture impossible. Essaie à nouveau.";
  }
 }
 
 function pause(){
  player.pause();
- statusText.textContent="⏸ En pause";
+ document.getElementById("status").textContent="⏸ En pause";
 }
 
 function replay(){
@@ -170,19 +281,19 @@ function replay(){
 function reveal(){
  if(!current)return;
 
- const title=document.getElementById("details");
- title.textContent="";
+ const details=document.getElementById("details");
+ details.replaceChildren();
 
- const lines=[
+ const items=[
   "🎵 "+current.name,
   "🎤 "+current.artist_name,
-  "📅 "+(current.releasedate || "Date inconnue").slice(0,4)
+  "📅 "+(current.releasedate||"Date inconnue").slice(0,4)
  ];
 
- lines.forEach(line=>{
-  const div=document.createElement("div");
-  div.textContent=line;
-  title.appendChild(div);
+ items.forEach(item=>{
+  const p=document.createElement("p");
+  p.textContent=item;
+  details.appendChild(p);
  });
 
  const link=document.createElement("a");
@@ -190,23 +301,12 @@ function reveal(){
  link.target="_blank";
  link.rel="noopener";
  link.textContent="Voir le morceau sur Jamendo";
- title.appendChild(document.createElement("br"));
- title.appendChild(link);
-
- const licence=document.createElement("a");
- licence.href=current.license_ccurl;
- licence.target="_blank";
- licence.rel="noopener";
- licence.textContent="Voir la licence musicale";
- title.appendChild(document.createElement("br"));
- title.appendChild(licence);
+ details.appendChild(link);
 }
 
 player.addEventListener("ended",()=>{
- statusText.textContent="Morceau terminé !";
+ document.getElementById("status").textContent="Morceau terminé !";
 });
-
-loadSongs();
 </script>
 </body>
 </html>
