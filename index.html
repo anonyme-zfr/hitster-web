@@ -3,59 +3,61 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hitster Web</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#101024,#21133c,#101024);
- color:white;min-height:100vh;padding:25px 16px;
+ margin:0;padding:24px 16px;min-height:100vh;
+ background:linear-gradient(145deg,#101024,#261442);
+ color:white;font-family:Arial,sans-serif;
 }
 main{max-width:480px;margin:auto;text-align:center}
-h1{font-size:35px;letter-spacing:3px;margin:18px 0 5px}
-.sub{color:#aaa;margin-bottom:30px}
+h1{font-size:34px;letter-spacing:3px}
+.sub{color:#bbb}
 .disc{
  width:190px;height:190px;border-radius:50%;
  margin:30px auto;
- background:repeating-radial-gradient(circle,#171727 0 8px,#33334a 9px 11px);
+ background:repeating-radial-gradient(circle,#151525 0 8px,#39334e 9px 11px);
  display:grid;place-items:center;
- box-shadow:0 0 40px #9561ff55;
+ box-shadow:0 0 35px #a36cff55;
 }
 .disc span{
- background:#a36cff;width:65px;height:65px;
- border-radius:50%;display:grid;place-items:center;
- font-size:25px;
+ width:65px;height:65px;border-radius:50%;
+ background:#a36cff;display:grid;place-items:center;
+ font-size:30px;
 }
+#song{font-size:21px}
+#status{color:#c6b4ed;min-height:24px}
 button{
- border:0;border-radius:14px;padding:15px;
- font-size:16px;font-weight:bold;cursor:pointer;
+ border:0;border-radius:13px;padding:15px;
+ font-size:15px;font-weight:bold;cursor:pointer;
 }
-.play{background:#a36cff;color:white;width:100%;margin:12px 0}
-.controls{display:flex;gap:9px}
-.controls button{flex:1;background:#302747;color:white}
+.controls{display:flex;gap:8px;margin-top:12px}
+.controls button{flex:1;background:#382b51;color:white}
+.mainbtn{background:#a36cff;color:white;width:100%;margin-top:12px}
 .answer{
  margin-top:25px;padding:20px;
- border:1px solid #50416c;border-radius:18px;
+ border:1px solid #55416e;border-radius:18px;
  background:#211b35;text-align:left;
 }
-.answer h2{margin-top:0;font-size:19px}
-#details{color:#d1c5ff;line-height:1.8}
-#status{color:#aaa;margin:15px}
+.answer button{width:100%;margin-top:12px}
+#details{line-height:1.9;color:#d9ccff}
+a{color:#c6a5ff}
+.small{font-size:12px;color:#aaa;margin-top:20px}
 </style>
 </head>
 <body>
 <main>
 <h1>🎵 HITSTER</h1>
-<div class="sub">Ton jeu musical</div>
+<p class="sub">Le jeu musical nouvelle génération</p>
 
 <div class="disc"><span>♫</span></div>
 
-<h2 id="song">Prêt à jouer ?</h2>
-<p id="status">Appuie sur commencer !</p>
+<h2 id="song">Bienvenue !</h2>
+<p id="status">Chargement des musiques...</p>
 
-<button class="play" onclick="play()">▶ Commencer / Reprendre</button>
+<button class="mainbtn" onclick="play()">▶ Lecture</button>
 
 <div class="controls">
 <button onclick="pause()">⏸ Pause</button>
@@ -64,54 +66,147 @@ button{
 </div>
 
 <div class="answer">
-<h2>🃏 Réponse</h2>
-<div id="details">La réponse apparaîtra ici.</div>
-<button class="play" onclick="reveal()">Afficher la réponse</button>
+<h3>🃏 Réponse mystère</h3>
+<div id="details">La réponse est cachée.</div>
+<button class="mainbtn" onclick="reveal()">Afficher la réponse</button>
 </div>
+
+<p class="small">
+Musiques fournies par Jamendo.
+Les licences sont indiquées pour chaque morceau.
+</p>
+
+<audio id="player"></audio>
 </main>
 
 <script>
-const songs = [
- {title:"Sunny",artist:"Boney M.",year:1976},
- {title:"Dreams",artist:"Fleetwood Mac",year:1977},
- {title:"Take On Me",artist:"a-ha",year:1985},
- {title:"Freed From Desire",artist:"Gala",year:1996},
- {title:"Feel Good Inc.",artist:"Gorillaz",year:2005},
- {title:"Wake Me Up",artist:"Avicii",year:2013}
-];
+const CLIENT_ID = "82761978";
 
-let current=null;
-let history=[];
+let songs = [];
+let current = null;
+let history = [];
+
+const player = document.getElementById("player");
+const statusText = document.getElementById("status");
+
+async function loadSongs(){
+ try{
+  statusText.textContent="Recherche de musiques...";
+  const url = new URL("https://api.jamendo.com/v3.0/tracks/");
+  url.search = new URLSearchParams({
+   client_id:CLIENT_ID,
+   format:"json",
+   limit:"200",
+   order:"popularity_total_desc",
+   audioformat:"mp31"
+  });
+
+  const response = await fetch(url);
+  if(!response.ok) throw new Error("Erreur API");
+
+  const data = await response.json();
+
+  songs = (data.results || []).filter(t =>
+   t.audio && t.name && t.artist_name
+  );
+
+  if(!songs.length) throw new Error("Aucun morceau disponible");
+
+  statusText.textContent=songs.length+" musiques disponibles !";
+  next();
+
+ }catch(error){
+  statusText.textContent="Impossible de charger les musiques. Réessaie.";
+  console.error(error);
+ }
+}
 
 function next(){
- let available=songs.filter(s=>!history.includes(s.title));
+ if(!songs.length)return;
+
+ let available=songs.filter(s=>!history.includes(s.id));
+
  if(!available.length){
   history=[];
   available=songs;
  }
+
  current=available[Math.floor(Math.random()*available.length)];
- history.push(current.title);
- document.getElementById("song").textContent="🎧 Devine la chanson !";
+ history.push(current.id);
+
+ player.pause();
+ player.src=current.audio;
+ player.load();
+
+ document.getElementById("song").textContent="🎧 Chanson mystère";
  document.getElementById("details").textContent="Réponse cachée";
- document.getElementById("status").textContent="Nouvelle chanson sélectionnée";
+ statusText.textContent="Nouvelle chanson sélectionnée !";
 }
 
-function play(){
- if(!current)next();
- document.getElementById("status").textContent="Chanson sélectionnée";
+async function play(){
+ if(!current){
+  await loadSongs();
+ }
+ if(current){
+  player.play().then(()=>{
+   statusText.textContent="🎵 Lecture en cours";
+  }).catch(()=>{
+   statusText.textContent="Appuie encore sur Lecture pour écouter.";
+  });
+ }
 }
+
 function pause(){
- document.getElementById("status").textContent="En pause";
+ player.pause();
+ statusText.textContent="⏸ En pause";
 }
+
 function replay(){
- if(!current)next();
- document.getElementById("status").textContent="À réécouter !";
+ if(!current)return;
+ player.currentTime=0;
+ play();
 }
+
 function reveal(){
  if(!current)return;
- document.getElementById("details").innerHTML=
- "🎵 "+current.title+"<br>🎤 "+current.artist+"<br>📅 "+current.year;
+
+ const title=document.getElementById("details");
+ title.textContent="";
+
+ const lines=[
+  "🎵 "+current.name,
+  "🎤 "+current.artist_name,
+  "📅 "+(current.releasedate || "Date inconnue").slice(0,4)
+ ];
+
+ lines.forEach(line=>{
+  const div=document.createElement("div");
+  div.textContent=line;
+  title.appendChild(div);
+ });
+
+ const link=document.createElement("a");
+ link.href=current.shareurl;
+ link.target="_blank";
+ link.rel="noopener";
+ link.textContent="Voir le morceau sur Jamendo";
+ title.appendChild(document.createElement("br"));
+ title.appendChild(link);
+
+ const licence=document.createElement("a");
+ licence.href=current.license_ccurl;
+ licence.target="_blank";
+ licence.rel="noopener";
+ licence.textContent="Voir la licence musicale";
+ title.appendChild(document.createElement("br"));
+ title.appendChild(licence);
 }
+
+player.addEventListener("ended",()=>{
+ statusText.textContent="Morceau terminé !";
+});
+
+loadSongs();
 </script>
 </body>
 </html>
